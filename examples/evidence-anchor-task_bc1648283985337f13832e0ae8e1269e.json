@@ -1,0 +1,34 @@
+{
+  "tool": "pft-evidence-anchor",
+  "tool_version": "1.0",
+  "task_id": "task_bc1648283985337f13832e0ae8e1269e",
+  "cid": "QmP8yZ16UVMcrauDkS1vpE3i3CfAD6ad8MEJUr9WNRUXNf",
+  "tx_hash": "6A78BA85D39A62348F64D430C0597DE2DBE70258B15AE98FC005AD1F9457C655",
+  "generated_utc": "2026-07-06T01:54:11Z",
+  "gateway_used": null,
+  "retrieved_sha256": null,
+  "verdict": "VERIFIED",
+  "checks": [
+    {
+      "id": "C1_cid_present",
+      "status": "PASS",
+      "detail": "CID present and well-formed: QmP8yZ16UVMcrauDkS1vpE3i3CfAD6ad8MEJUr9WNRUXNf"
+    },
+    {
+      "id": "C2_retrievable",
+      "status": "SKIP",
+      "detail": "--no-fetch: live retrieval skipped"
+    },
+    {
+      "id": "C3_envelope_valid",
+      "status": "SKIP",
+      "detail": "no bytes fetched; envelope not inspected"
+    },
+    {
+      "id": "C4_anchored_onchain",
+      "status": "PASS",
+      "detail": "reward-tx memo contains the CID and task_id (tx 6A78BA85D39A...)"
+    }
+  ],
+  "limitations": "Gateway-trusted retrieval: content-addressing is validated by the public gateway, not independently re-derived by this tool (CIDs are IPFS CIDv1 dag-pb/UnixFS). Evidence is not decrypted; task quality is not judged."
+}
