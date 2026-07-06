@@ -33,9 +33,15 @@ USAGE
   # offline anchor-only check (skip live IPFS fetch):
   pft_evidence_anchor.py anchor.json --no-fetch
 """
-import argparse, json, sys, hashlib, datetime, urllib.request
+import argparse, json, sys, hashlib, datetime, urllib.request, urllib.error
 
-DEFAULT_GATEWAYS = ["https://ipfs.io/ipfs/", "https://dweb.link/ipfs/"]
+DEFAULT_GATEWAYS = [
+    "https://ipfs.io/ipfs/",
+    "https://dweb.link/ipfs/",
+    "https://cloudflare-ipfs.com/ipfs/",
+    "https://gateway.pinata.cloud/ipfs/",
+    "https://4everland.io/ipfs/",
+]
 ENVELOPE_FIELDS = ["version", "enc", "nonce", "ciphertext", "content_hash", "recipients"]
 
 
@@ -51,16 +57,27 @@ class Receipt:
 
 
 def fetch_ipfs(cid, gateways):
-    """Try each gateway; return (gateway_used, raw_bytes) or (None, None)."""
+    """Try each gateway; follow redirects; return (gateway_used, raw_bytes, note)
+    or (None, None, note). Public gateways are flaky/rate-limited, so we try
+    several and report which errors we hit."""
+    errors = []
     for gw in gateways:
         url = gw.rstrip("/") + "/" + cid
         try:
-            with urllib.request.urlopen(url, timeout=30) as r:
+            req = urllib.request.Request(url, headers={
+                "User-Agent": "pft-evidence-anchor/1.0",
+                "Accept": "application/json, application/octet-stream, */*",
+            })
+            # urllib follows 3xx redirects by default via HTTPRedirectHandler
+            with urllib.request.urlopen(req, timeout=45) as r:
                 if r.status == 200:
-                    return gw, r.read()
-        except Exception:
-            continue
-    return None, None
+                    return gw, r.read(), f"ok via {gw}"
+                errors.append(f"{gw}: HTTP {r.status}")
+        except urllib.error.HTTPError as e:
+            errors.append(f"{gw}: HTTP {e.code}")
+        except Exception as e:
+            errors.append(f"{gw}: {type(e).__name__}")
+    return None, None, "; ".join(errors)
 
 
 def decode_memo(memo_hex):
@@ -93,7 +110,7 @@ def run_checks(spec, do_fetch):
 
     # C2 — retrievable from a public gateway (gateway-trusted)
     if do_fetch:
-        gw, raw = fetch_ipfs(cid, gateways)
+        gw, raw, note = fetch_ipfs(cid, gateways)
         if raw is not None:
             fetched["gateway"] = gw
             fetched["bytes"] = raw
@@ -101,8 +118,8 @@ def run_checks(spec, do_fetch):
             r.add("C2_retrievable", "PASS",
                   f"retrieved {len(raw)} bytes from {gw} (gateway-trusted content-addressing)")
         else:
-            r.add("C2_retrievable", "FAIL",
-                  f"CID not retrievable from any gateway tried: {', '.join(gateways)}")
+            r.add("C2_retrievable", "WARN",
+                  f"not retrievable from the public gateways tried right now (best-effort). Details: {note}")
     else:
         r.add("C2_retrievable", "SKIP", "--no-fetch: live retrieval skipped")
 

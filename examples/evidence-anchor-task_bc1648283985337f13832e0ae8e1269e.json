@@ -4,9 +4,9 @@
   "task_id": "task_bc1648283985337f13832e0ae8e1269e",
   "cid": "QmP8yZ16UVMcrauDkS1vpE3i3CfAD6ad8MEJUr9WNRUXNf",
   "tx_hash": "6A78BA85D39A62348F64D430C0597DE2DBE70258B15AE98FC005AD1F9457C655",
-  "generated_utc": "2026-07-06T01:54:11Z",
-  "gateway_used": null,
-  "retrieved_sha256": null,
+  "generated_utc": "2026-07-06T02:10:52Z",
+  "gateway_used": "https://ipfs.io/ipfs/",
+  "retrieved_sha256": "182caf0290ac8bf1a24ff92e51b972400106fa4dc9c9fc8f36acb5cc87d05861",
   "verdict": "VERIFIED",
   "checks": [
     {
@@ -16,13 +16,13 @@
     },
     {
       "id": "C2_retrievable",
-      "status": "SKIP",
-      "detail": "--no-fetch: live retrieval skipped"
+      "status": "PASS",
+      "detail": "retrieved 123203 bytes from https://ipfs.io/ipfs/ (gateway-trusted content-addressing)"
     },
     {
       "id": "C3_envelope_valid",
-      "status": "SKIP",
-      "detail": "no bytes fetched; envelope not inspected"
+      "status": "PASS",
+      "detail": "encrypted envelope well-formed (ENC_X25519_XCHACHA20P1305), all fields present"
     },
     {
       "id": "C4_anchored_onchain",
